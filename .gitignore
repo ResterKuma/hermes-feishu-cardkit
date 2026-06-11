@@ -1,29 +1,12 @@
-# Byte-compiled / optimized / DLL files
 __pycache__/
-*.py[cod]
-*$py.class
-
-# Distribution / packaging
+*.pyc
+*.egg-info/
 dist/
 build/
-*.egg-info/
-*.egg
-
-# Virtual environments
-.venv/
-venv/
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# Testing
+.env
+*.bak
+.eggs/
+tests/samples/
 .pytest_cache/
-.coverage
-htmlcov/
-
-# OS
-.DS_Store
-Thumbs.db
+.mypy_cache/
+.ruff_cache/

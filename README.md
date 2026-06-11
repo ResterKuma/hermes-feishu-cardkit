@@ -1,365 +1,232 @@
-<!-- DREAMFIELD_README_HEADER_START -->
-<p align="center">
-<a href="https://www.dreamfield.top">
-<img src="https://www.dreamfield.top/dream-field/contest-readme/assets/dreamseed-readme-banner.png" alt="DreamSeed 种梦计划参赛作品" width="100%" />
-</a>
-</p>
-<!-- DREAMFIELD_README_HEADER_END -->
-
-<br>
-
-<h1 align="center">🃏 feishu-cardkit v2</h1>
-
-<p align="center">
-  <strong>🚀 Hermes Agent × 飞书 CardKit · 流式卡片终解方案</strong>
-  <br>
-  <em>让飞书机器人的 AI 回复拥有 Telegram 级别的实时打字机体验</em>
-</p>
-
-<p align="center">
-  <a href="#"><img src="https://img.shields.io/badge/Python-3.10%2B-blue?style=flat-square&logo=python" alt="Python 3.10+"></a>
-  <a href="#"><img src="https://img.shields.io/badge/License-MIT-yellow?style=flat-square" alt="MIT License"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Hermes-Ready-ff69b4?style=flat-square" alt="Hermes Ready"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Feishu-CardKit%20v2.0-success?style=flat-square" alt="Feishu CardKit"></a>
-</p>
-
-<p align="center">
-  <i>English version below · <a href="#english">↓ Jump to English</a></i>
-</p>
-
-<br>
+> 🍴 **本仓库基于** [Aowen-Nowor/hermes-lark-streaming](https://gitee.com/Aowen-Nowor/hermes-lark-streaming) **定制**，由 [ResterKuma](https://github.com/ResterKuma) 维护。
+> 详细改动见 [UPSTREAM-CHANGES.md](UPSTREAM-CHANGES.md)。
 
 ---
 
-<h2 align="center">✨ 中 文 版 ✨</h2>
+<h1 align="center">hermes-lark-streaming</h1>
 
-<br>
+<p align="center">
+  <img src="https://img.shields.io/badge/项目-Vibe%20Coding-ff69b4" alt="Vibe Coding">
+  <a href="https://larkcommunity.feishu.cn/wiki/DKkpwgMcJiglIhk88N4cqJEan5f?from=from_copylink"><img src="https://img.shields.io/badge/docs-知识库-3370FF?logo=feishu&logoColor=white" alt="知识库文档"></a>
+  <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-4caf50.svg" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/python-3.11+-3776AB.svg" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/version-0.19.1-ff9800.svg" alt="Version">
+</p>
 
-## 💫 一句话介绍
+<p align="center">
+<a href="https://applink.feishu.cn/client/message/link/open?token=AmoQJk5dwczIahKlW78ADLU%3D"><img src="https://img.shields.io/badge/官方唯一交流群-中国-red" alt="Official Group"></a>
+</p>
 
-**feishu-cardkit** 是 [Hermes Agent](https://github.com/NousResearch/hermes-agent) 飞书平台的专属插件，基于飞书 CardKit API 构建，为飞书机器人带来 **原生级流式交互体验**。
+<p align="center">
+English | <a href="README.zh-CN.md">中文版</a>
+</p>
 
-> 不在官方 Hermes 中没有的，我们补上了。🃏
+Feishu/Lark CardKit v2.0 streaming cards plugin for Hermes Agent — real-time AI response display with typing effect, tool panels, reasoning, background task cards, and more.
 
-> ⚠️ **定位说明**：本项目为 Hermes Agent 专用插件，不做通用适配。
+> Based on [Cheerwhy/hermes-lark-streaming](https://github.com/Cheerwhy/hermes-lark-streaming) v0.7.0, with extensive refactoring and optimizations
+>
+> ⚠️ **Incompatible with the upstream plugin** — if you have the original `Cheerwhy/hermes-lark-streaming` installed, please uninstall it first before installing this version.
 
-<br>
+---
 
-## 🎯 解决的问题
+## Effect Preview
 
-**官方飞书消息 API** 只支持「一次性发送」，AI 回复只能干等：
+<img src="assets/img1.png" width="45%" /> <img src="assets/img2.png" width="25%" /> <img src="assets/img3.png" width="25%" />
 
-- ❌ 用户等 10 秒才看到回复，体验极差
-- ❌ 无法展示 AI 思考过程
-- ❌ 看不到工具调用进度，以为卡死了
-- ❌ 表格在手机上完全不能看
+---
 
-**feishu-cardkit 利用 CardKit API，实现了接近 Telegram 级别的流式体验** ✅
+## Quick Start
 
-<br>
+### Prerequisites
 
-## ✨ 核心特性
+- [Hermes Agent](https://github.com/NousResearch/hermes-agent) (running, with Feishu platform configured)
+- Hermes CLI with plugin system support (`hermes plugins` command available)
 
-> 🔥 **流式卡片** — 基于飞书 CardKit API 增量更新，边想边输出，用户零等待
-> 
-> 🛠️ **工具调用面板** — 30+ 工具 emoji + 中文映射，按 Agent 回复轮次分组，实时展示
-> 
-> 💭 **思考折叠** — 自动过滤 `<think_phase>` 等标签，折叠展示思考过程
-> 
-> 📊 **表格渲染引擎** — Markdown 表格自动转 CardKit column_set 布局，移动端完美适配
-> 
-> 🛡️ **完整状态机** — `idle → creating → streaming → completed/aborted/terminated`，并发安全
-> 
-> ⚡ **智能节流** — 0.5s 间隔批量卡片更新，工具事件触发即时刷新，原子提交 finalize
-> 
-> 🪂 **优雅降级** — CardKit 不可用时自动回退普通消息，永不崩溃
-> 
-> 🔒 **并发安全** — scoped_lock 保护 finalize/abort 操作，支持多线程安全
+### Installation
 
-<br>
-
-## 🚀 一分钟安装
+> 插件会自动读取 Hermes 的 `HERMES_HOME` 环境变量定位安装路径（默认 `~/.hermes`），非默认路径下无需额外操作。
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ResterKuma/hermes-feishu-cardkit/main/install.sh | bash
+hermes plugins install git@gitee.com:Aowen-Nowor/hermes-lark-streaming.git
+```
+or
+
+```bash
+hermes plugins install https://github.com/Aowen-Nowor/hermes-lark-streaming
+```
+```bash
+hermes plugins install git@github.com:Aowen-Nowor/hermes-lark-streaming.git
 ```
 
-配置 `~/.hermes/config.yaml`：
-
-```yaml
-platforms:
-  feishu:
-    cardkit_streaming_enabled: true    # 🔥 开启流式卡片
-    cardkit_streaming_for_ai: true     # AI 对话流式输出
-    cardkit_streaming_for_tasks: true  # 任务进度流式通知
-```
-
-重启 Gateway：
+Enter `Y` when prompted to enable the plugin, then restart the gateway:
 
 ```bash
 hermes gateway restart
 ```
 
-卸载：
+### Update
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ResterKuma/hermes-feishu-cardkit/main/install.sh | bash -s -- --uninstall
-```
-
-<br>
-
-## 📦 安装了什么？
-
-| 文件 | 目标位置 | 行数 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `feishu_cardkit.py` | `gateway/platforms/` | 2,542 | 🔥 流式卡片核心控制器（状态机 + 渲染 + API） |
-| `cardkit_stream_consumer.py` | `gateway/` | 847 | 🔗 流式 consumer（连接受理器与卡片） |
-
-<br>
-
-## 📋 完整功能清单
-
-- ✅ **流式内容更新** — 边生成边推送，用户零延迟感
-- ✅ **工具调用面板** — emoji + 中文标题 + 实时摘要，按 Turn 分组
-- ✅ **Reasoning 过滤** — 自动剥离思考标签，折叠展示
-- ✅ **Markdown → 表格** — column_set 布局，移动端完美适配
-- ✅ **超限保护** — 元素超 200 个自动降级纯文本
-- ✅ **多轮回复检测** — 文本回缩自动识别新一轮
-- ✅ **消息不可用缓存** — 30 分钟 TTL，跳过已撤回消息
-- ✅ **优雅降级** — CardKit 失败自动回退普通消息
-- ✅ **并发安全** — scoped_lock 保护 finalize/abort
-- ✅ **进度通知卡片** — `send_progress_card()` 智能进度条
-- ✅ **对话引用回复** — 原生 `reply_to_message_id` 支持
-- ✅ **中断内容续传** — 上次中断的进度自动拼接前缀
-- ✅ **Footer 信息条** — Model 名 / Token 用量 / 上下文率 / 迭代数 / 余额
-
-<br>
-
-## 🏗️ 项目结构
-
-```
-feishu-cardkit/
-├── src/feishu_cardkit/
-│   ├── __init__.py                 # 📦 公共 API 导出 (v2.0.0)
-│   ├── feishu_cardkit.py           # 🃏 卡片核心控制器 (2,542 行)
-│   └── cardkit_stream_consumer.py  # 🔗 流式 consumer (847 行)
-├── install.sh                      # 🚀 一键安装脚本
-├── docs/                           # 📖 飞书卡片文档
-├── examples/                       # 🧪 示例代码
-├── tests/                          # ✅ 单元测试
-├── README.md                       # 📝 使用说明
-└── pyproject.toml                  # 🐍 项目配置
-```
-
-<br>
-
-## 🧪 本地开发
-
-```bash
-git clone https://github.com/ResterKuma/hermes-feishu-cardkit.git
-cd hermes-feishu-cardkit
-pip install -e ".[dev]"
-pytest
-```
-
-<br>
-
-## 🔧 手动配置联动代码
-
-如果安装脚本提示联动代码缺失，请手动添加：
-
-<details>
-<summary><b>📄 gateway/run.py</b></summary>
-
-在 `_run_agent` 方法的 CardKit 判断逻辑前添加：
-
-```python
-from gateway.cardkit_stream_consumer import CardKitStreamConsumer, CardKitStreamConsumerConfig
-```
-
-</details>
-
-<details>
-<summary><b>📄 gateway/platforms/feishu.py</b></summary>
-
-文件头部添加 lazy import：
-
-```python
-try:
-    from gateway.platforms.feishu_cardkit import (
-        StreamingCardController,
-        create_streaming_card,
-        send_progress_card,
-        STREAMING_ELEMENT_ID,
-    )
-    CARDKIT_AVAILABLE = True
-except ImportError:
-    CARDKIT_AVAILABLE = False
-```
-
-配置类 `FeishuAdapterSettings` 中添加：
-
-```python
-cardkit_streaming_enabled: bool = False   # 开启流式卡片功能
-cardkit_streaming_for_ai: bool = True     # AI 对话流式输出
-cardkit_streaming_for_tasks: bool = True  # 任务进度流式通知
-```
-
-</details>
-
-<br>
-
----
-
-<a name="english"></a>
-
-<h2 align="center">🇬🇧 ENGLISH VERSION</h2>
-
-<br>
-
-<p align="center">
-  <i>Chinese version above 👆</i>
-</p>
-
-<br>
-
-<h1 align="center">🃏 feishu-cardkit v2</h1>
-
-<p align="center">
-  <strong>🚀 Hermes Agent × Feishu CardKit — The Ultimate Streaming Card Solution</strong>
-  <br>
-  <em>Bring Telegram-grade real-time typewriter experience to your Feishu AI bot</em>
-</p>
-
-<br>
-
-## 💫 Introduction
-
-**feishu-cardkit** is a dedicated plugin for [Hermes Agent](https://github.com/NousResearch/hermes-agent) on the Feishu (Lark) platform. It leverages the Feishu CardKit API to bring **native streaming interaction** to your Feishu AI bot.
-
-> What Hermes doesn't ship — we ship. 🃏
-
-> ⚠️ **Note**: This is a Hermes Agent exclusive plugin. No universal SDK.
-
-<br>
-
-## 🎯 Problem Solved
-
-| Before (Official API) | After (feishu-cardkit) |
-| :--- | :--- |
-| ❌ Users wait 10+ seconds for a reply | ✅ Typewriter effect — outputs while thinking |
-| ❌ Cannot show AI thinking process | ✅ Reasoning fold — collapsible thinking panel |
-| ❌ No tool call progress visibility | ✅ Tool panel — real-time tool call tracking |
-| ❌ Tables unreadable on mobile | ✅ Table engine — auto column_set layout |
-
-<br>
-
-## ✨ Core Features
-
-> 🔥 **Streaming Cards** — Incremental updates via CardKit API, zero-latency delivery
-> 
-> 🛠️ **Tool Use Panel** — 30+ tool emoji + labels, grouped by turns, real-time summaries
-> 
-> 💭 **Reasoning Fold** — Auto-filters think tags, collapsible thinking panel
-> 
-> 📊 **Table Rendering Engine** — Markdown → CardKit column_set layout, mobile-friendly
-> 
-> 🛡️ **State Machine** — `idle → creating → streaming → completed/aborted/terminated`, concurrency-safe
-> 
-> ⚡ **Smart Throttle** — 0.5s batch updates, flush on tool events, atomic finalize
-> 
-> 🪂 **Graceful Fallback** — Auto-fallback to plain messages when CardKit unavailable
-> 
-> 🔒 **Concurrency Safe** — scoped_lock protected finalize/abort operations
-
-<br>
-
-## 🚀 One-Minute Install
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ResterKuma/hermes-feishu-cardkit/main/install.sh | bash
-```
-
-Configure `~/.hermes/config.yaml`:
-
-```yaml
-platforms:
-  feishu:
-    cardkit_streaming_enabled: true    # 🔥 Enable streaming cards
-    cardkit_streaming_for_ai: true     # AI dialogue streaming output
-    cardkit_streaming_for_tasks: true  # Task progress streaming notifications
-```
-
-Restart Gateway:
-
-```bash
+hermes plugins update hermes-lark-streaming
 hermes gateway restart
 ```
 
-Uninstall:
+### Uninstallation
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ResterKuma/hermes-feishu-cardkit/main/install.sh | bash -s -- --uninstall
+# 1. Clean up injected config (while plugin code is still available)
+HERMES_PYTHON=~/.hermes/hermes-agent/venv/bin/python3
+$HERMES_PYTHON -m hermes_lark_streaming cleanup
+
+# 2. Remove plugin
+hermes plugins uninstall hermes-lark-streaming
+
+# 3. Restart gateway
+hermes gateway restart
 ```
 
-<br>
+> **Why not `python3 -m`?** Hermes runs in its own virtual environment. The system `python3` does not have the plugin's dependencies (e.g. `PyYAML`, `lark-oapi`), so `python3 -m hermes_lark_streaming` will likely fail. Use `HERMES_PYTHON` (Hermes venv's Python) instead. If Hermes is installed in a non-default path, adjust accordingly.
 
-## 📦 Installed Files
-
-| File | Destination | Lines | Purpose |
-| :--- | :--- | :--- | :--- |
-| `feishu_cardkit.py` | `gateway/platforms/` | 2,542 | 🔥 Core controller (state machine + rendering + API) |
-| `cardkit_stream_consumer.py` | `gateway/` | 847 | 🔗 Stream consumer (bridges runner and card controller) |
-
-<br>
-
-## 📋 Feature Checklist
-
-- ✅ **Streaming content updates** — zero-latency delivery
-- ✅ **Tool use panel** — emoji + labels + live summaries, grouped by turns
-- ✅ **Reasoning filtering** — auto strip think tags, collapsible display
-- ✅ **Markdown → table rendering** — column_set layout, mobile-friendly
-- ✅ **Element limit protection** — graceful degradation beyond 200 elements
-- ✅ **Multi-turn detection** — text length rollback triggers new turn
-- ✅ **Message unavailability cache** — 30-min TTL, skip recalled messages
-- ✅ **Fallback to static cards** — auto when CardKit fails
-- ✅ **Concurrency safety** — scoped_lock for finalize/abort
-- ✅ **Progress notification cards** — `send_progress_card()` with smart progress bar
-- ✅ **Reply-to support** — native `reply_to_message_id`
-- ✅ **Interrupt continuation** — auto-prefix interrupted progress
-- ✅ **Footer info bar** — model name / token usage / context rate / iterations / balance
-
-<br>
-
-## 🏗️ Project Structure
-
-```
-feishu-cardkit/
-├── src/feishu_cardkit/
-│   ├── __init__.py                 # 📦 Public API exports (v2.0.0)
-│   ├── feishu_cardkit.py           # 🃏 Core card controller (2,542 lines)
-│   └── cardkit_stream_consumer.py  # 🔗 Stream consumer (847 lines)
-├── install.sh                      # 🚀 One-click installer
-├── docs/                           # 📖 Feishu card documentation
-├── examples/                       # 🧪 Example code
-├── tests/                          # ✅ Unit tests
-├── README.md                       # 📝 Documentation
-└── pyproject.toml                  # 🐍 Project config
-```
-
-<br>
-
-## 🧪 Development
+### Verify Installation
 
 ```bash
-git clone https://github.com/ResterKuma/hermes-feishu-cardkit.git
-cd hermes-feishu-cardkit
-pip install -e ".[dev]"
-pytest
+# Check plugin status
+hermes plugins list
+
+# View gateway logs
+grep hermes_lark_streaming ~/.hermes/logs/agent.log
+
+# Verify plugin config & credentials (uses Hermes's Python)
+HERMES_PYTHON=~/.hermes/hermes-agent/venv/bin/python3
+$HERMES_PYTHON -m hermes_lark_streaming status
+$HERMES_PYTHON -m hermes_lark_streaming verify
 ```
 
-<br>
+> **Troubleshooting**: If no card effect appears after installation, check: (1) `hermes plugins list` shows the plugin as enabled; (2) no backup directory exists under `~/.hermes/plugins/` (remove any `*.bak` directories); (3) Feishu credentials are configured (see [Feishu Credentials](#feishu-credentials)).
 
-## 📄 License
+---
 
-MIT License © 2026 ResterKuma
+## Configuration
+
+All configuration items are located under the `streaming:` section in `~/.hermes/config.yaml`.
+
+> **Auto-injection**: When this plugin is first loaded, it automatically adds the `streaming:` section to your `config.yaml` top-level with the defaults below. On uninstall, run the `cleanup` command (see [Uninstallation](#uninstallation)) first to remove this section.
+
+> **Note**: Hermes also has a native `display.streaming: false` config which controls **CLI/TUI terminal** output. This is unrelated to this plugin's streaming cards.
+
+### Plugin Enable Configuration
+
+Enable this plugin in `~/.hermes/config.yaml`:
+
+```yaml
+plugins:
+  enabled:
+    - hermes-lark-streaming
+  disabled: []
+```
+
+If the `plugins` section doesn't exist, add it manually. You can also enable via command after installation:
+
+```bash
+hermes plugins enable hermes-lark-streaming
+```
+
+To disable:
+
+```bash
+hermes plugins disable hermes-lark-streaming
+hermes gateway restart
+```
+
+### Available Configuration Options
+
+```yaml
+streaming:
+  enabled: true              # Enable streaming cards
+  linear: true               # Linear mode: single card in-place update with auto card splitting
+  panel_expanded: false      # Keep panels (tools, reasoning) expanded in completed cards
+  streaming_panel_expanded: false  # Keep panels expanded during streaming
+  print_strategy: delay      # Card streaming strategy: "fast" (instant) or "delay" (smoother typewriter, default)
+  flush_interval_ms: 500     # Streaming card refresh interval in ms (default: 500, range: 100-2000)
+  card_ttl_sec: 600         # Card alive detection timeout (seconds)
+  inject_time: false         # Time awareness mode: inject current time before user messages (see below)
+
+  footer:
+    show_label: false        # Show field labels (true/false)
+    fields:
+      - [status, elapsed, model, compression_exhausted]
+      # Available fields:
+      #   status      — Reply status (Completed / Error / Stopped)
+      #   elapsed     — AI response elapsed time
+      #   model       — Model name used
+      #   compression_exhausted — Context window is full (⚠ Context Full)
+      # Fields below are not shown by default — add them to the fields list to enable:
+      #   cache       — Cache hit rate (cache_read/total_input hit%)
+      #   tokens      — Token usage (↑ input ↓ output)
+      #   context     — Context window usage (used/total percentage)
+      #   api_calls   — Number of API calls in this session
+      #   history_offset — Conversation history offset; larger = longer history, sudden decrease = context compression
+      # Each inner list is one row in the footer; fields only shown when they have values
+```
+
+### Time Awareness Mode (`inject_time`)
+
+When `streaming.inject_time: true`, the plugin prepends the current time to each user message so the AI model can perceive the current time without calling the `date` tool.
+
+**Format**: `<time>HH:MM:SS</time> <original message>` (e.g., `<time>14:30:05</time> Hello`)
+
+**Why XML-style tags?**
+- LLMs universally understand XML tags as structured metadata — they won't mimic the format in their responses
+- Bracket-prefixed time (``[14:30:05 CST]``) can be ignored as noise by some models, or worse, mimicked in their output
+- Date is omitted because Hermes's system prompt already contains the current date
+- Timezone suffix is omitted because the system prompt establishes timezone context
+
+**Key characteristics**:
+- **Prefix cache safe**: The time prefix is written to the conversation database along with the original message, ensuring that the history loaded from the DB in the next turn matches what the API received. This preserves prefix cache consistency — **zero extra cache impact** in all scenarios (always-on, always-off, mid-session enable/disable).
+- **Token overhead**: ~6 tokens per user message; cumulative ~(N-1)×6 tokens for an N-turn conversation.
+- **Side effect**: Conversation viewer (e.g., Hermes web UI) will show the time prefix in user messages.
+- **Edge case handling**: In group chats where `persist_user_message` is already set by the gateway (observed_group_context), the time prefix is also added to `persist_user_message` to avoid losing it.
+
+### Feishu Credentials
+
+The plugin reads credentials in the following priority order:
+
+| Priority | Source | Example |
+|----------|--------|---------|
+| 1 | Environment Variables | `FEISHU_APP_ID`, `FEISHU_APP_SECRET` |
+| 2 | File | `~/.hermes/.env` |
+| 3 | Config File | `streaming.feishu.app_id` |
+
+```bash
+# ~/.hermes/.env example
+FEISHU_APP_ID=cli_xxxxxx
+FEISHU_APP_SECRET=xxxxxx
+FEISHU_BASE_URL=https://open.feishu.cn/open-apis
+```
+
+### Reasoning Panel Display
+
+The reasoning panel visibility is controlled by `display.show_reasoning` or `display.platforms.feishu.show_reasoning`:
+
+```yaml
+display:
+  show_reasoning: true  # Show reasoning panel in Feishu cards
+```
+
+---
+
+## Developer Guide
+
+> 📖 **[SKILL.md](SKILL.md)** — LLM 快速上手指南 / Quick-start knowledge card for LLMs. Read this document to immediately understand the project architecture, key design decisions, common pitfalls, and efficiently make code changes or extend features.
+
+---
+
+## Changelog
+
+> See [CHANGELOG.md](CHANGELOG.md) for full version history.
+
+---
+
+## Acknowledgments
+
+[![joshcheng820222](https://avatars.githubusercontent.com/u/26886147?v=4&s=48)](https://github.com/joshcheng820222)
